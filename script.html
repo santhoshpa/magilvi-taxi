@@ -1,51 +1,45 @@
 ```html
 <script>
-
 /* ===========================================
    PTMS v1.0
    Common Script
 =========================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
-
-    initializeApp();
-
+document.addEventListener("DOMContentLoaded", function () {
+  initializeApp();
 });
 
 /* ===========================================
    Initialize
 =========================================== */
 
-function initializeApp(){
-
-    initPasswordToggle();
-
-    initLoginForm();
-
+function initializeApp() {
+  initPasswordToggle();
+  initLoginForm();
 }
 
 /* ===========================================
-   Password Show / Hide
+   Password Toggle
 =========================================== */
 
-function initPasswordToggle(){
+function initPasswordToggle() {
 
-    const passwordInput = document.getElementById("password");
-    const toggleButton = document.getElementById("togglePassword");
+  const passwordInput = document.getElementById("password");
+  const toggleButton = document.getElementById("togglePassword");
 
-    if(!passwordInput || !toggleButton) return;
+  if (!passwordInput || !toggleButton) return;
 
-    toggleButton.addEventListener("click",()=>{
+  toggleButton.addEventListener("click", function () {
 
-        const isPassword = passwordInput.type === "password";
+    if (passwordInput.type === "password") {
+      passwordInput.type = "text";
+      toggleButton.innerHTML = '<i class="bi bi-eye-slash"></i>';
+    } else {
+      passwordInput.type = "password";
+      toggleButton.innerHTML = '<i class="bi bi-eye"></i>';
+    }
 
-        passwordInput.type = isPassword ? "text" : "password";
-
-        toggleButton.innerHTML = isPassword
-            ? '<i class="bi bi-eye-slash"></i>'
-            : '<i class="bi bi-eye"></i>';
-
-    });
+  });
 
 }
 
@@ -53,19 +47,18 @@ function initPasswordToggle(){
    Login Form
 =========================================== */
 
-function initLoginForm(){
+function initLoginForm() {
 
-    const form = document.getElementById("loginForm");
+  const form = document.getElementById("loginForm");
 
-    if(!form) return;
+  if (!form) return;
 
-    form.addEventListener("submit",function(e){
+  form.addEventListener("submit", function (e) {
 
-        e.preventDefault();
+    e.preventDefault();
+    login();
 
-        login();
-
-    });
+  });
 
 }
 
@@ -73,89 +66,80 @@ function initLoginForm(){
    Login
 =========================================== */
 
-function login(){
+function login() {
 
-    const username =
-        document.getElementById("username").value.trim();
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
 
-    const password =
-        document.getElementById("password").value.trim();
+  hideError();
 
-    if(username===""){
+  if (username === "") {
+    showError("Enter Username");
+    return;
+  }
 
-        showError("Enter Username");
+  if (password === "") {
+    showError("Enter Password");
+    return;
+  }
 
-        return;
+  setLoading(true);
 
-    }
+  google.script.run
+    .withSuccessHandler(function (response) {
 
-    if(password===""){
+      setLoading(false);
 
-        showError("Enter Password");
+      console.log(response);
 
-        return;
+      if (response.success) {
 
-    }
+        alert("Hi " + response.user.name + " 👋");
 
-    setLoading(true);
+        // Temporary
+        // Dashboard navigation later
 
-    // Backend Authentication
-    google.script.run
+      } else {
 
-        .withSuccessHandler(function(response){
+        showError("Invalid Username or Password");
 
-            setLoading(false);
+      }
 
-            console.log(response);
+    })
+    .withFailureHandler(function (error) {
 
-            // Dashboard load here
+      setLoading(false);
 
-        })
+      showError(error.message);
 
-        .withFailureHandler(function(error){
-
-            setLoading(false);
-
-            showError(error.message);
-
-        })
-
-        .login(username,password);
+    })
+    .login(username, password);
 
 }
 
 /* ===========================================
-   Loading Button
+   Loading
 =========================================== */
 
-function setLoading(status){
+function setLoading(status) {
 
-    const loader =
-        document.getElementById("loginLoader");
+  const loader = document.getElementById("loginLoader");
+  const text = document.getElementById("loginText");
+  const button = document.getElementById("loginBtn");
 
-    const text =
-        document.getElementById("loginText");
+  if (status) {
 
-    const button =
-        document.getElementById("loginBtn");
+    loader.classList.remove("d-none");
+    text.innerHTML = "Signing In...";
+    button.disabled = true;
 
-    if(status){
+  } else {
 
-        loader.classList.remove("d-none");
+    loader.classList.add("d-none");
+    text.innerHTML = "Sign In";
+    button.disabled = false;
 
-        text.innerHTML="Signing In...";
-
-        button.disabled=true;
-
-    }else{
-
-        loader.classList.add("d-none");
-
-        text.innerHTML="Sign In";
-
-        button.disabled=false;
-
-    }
+  }
 
 }
 
@@ -163,26 +147,22 @@ function setLoading(status){
    Error
 =========================================== */
 
-function showError(message){
+function showError(message) {
 
-    const error =
-        document.getElementById("loginError");
+  const error = document.getElementById("loginError");
 
-    error.innerHTML=message;
-
-    error.classList.remove("d-none");
+  error.innerHTML = message;
+  error.classList.remove("d-none");
 
 }
 
-/* ===========================================
-   Success
-=========================================== */
+function hideError() {
 
-function showSuccess(message){
+  const error = document.getElementById("loginError");
 
-    alert(message);
+  error.classList.add("d-none");
+  error.innerHTML = "";
 
 }
-
 </script>
 ```

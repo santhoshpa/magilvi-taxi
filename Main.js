@@ -16,3 +16,9 @@ function doGet() {
 function include(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
 }
+
+function loadDashboard() {
+  return HtmlService
+    .createHtmlOutputFromFile("Dashboard")
+    .getContent();
+}
