@@ -54,19 +54,15 @@ function login(username, password) {
         throw new Error("User account is inactive.");
       }
 
-      return {
-
-        success: true,
-
-        userId: row[0],
-
-        username: row[1],
-
-        name: row[3],
-
-        role: row[4]
-
-      };
+     return {
+  success: true,
+  user: {
+    userId: row[0],
+    username: row[1],
+    name: row[3],
+    role: row[4]
+  }
+};
 
     }
 
