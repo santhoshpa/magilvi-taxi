@@ -1,7 +1,188 @@
+```html
 <script>
 
-// PTMS Common JavaScript
+/* ===========================================
+   PTMS v1.0
+   Common Script
+=========================================== */
 
-console.log("PTMS Loaded");
+document.addEventListener("DOMContentLoaded", () => {
+
+    initializeApp();
+
+});
+
+/* ===========================================
+   Initialize
+=========================================== */
+
+function initializeApp(){
+
+    initPasswordToggle();
+
+    initLoginForm();
+
+}
+
+/* ===========================================
+   Password Show / Hide
+=========================================== */
+
+function initPasswordToggle(){
+
+    const passwordInput = document.getElementById("password");
+    const toggleButton = document.getElementById("togglePassword");
+
+    if(!passwordInput || !toggleButton) return;
+
+    toggleButton.addEventListener("click",()=>{
+
+        const isPassword = passwordInput.type === "password";
+
+        passwordInput.type = isPassword ? "text" : "password";
+
+        toggleButton.innerHTML = isPassword
+            ? '<i class="bi bi-eye-slash"></i>'
+            : '<i class="bi bi-eye"></i>';
+
+    });
+
+}
+
+/* ===========================================
+   Login Form
+=========================================== */
+
+function initLoginForm(){
+
+    const form = document.getElementById("loginForm");
+
+    if(!form) return;
+
+    form.addEventListener("submit",function(e){
+
+        e.preventDefault();
+
+        login();
+
+    });
+
+}
+
+/* ===========================================
+   Login
+=========================================== */
+
+function login(){
+
+    const username =
+        document.getElementById("username").value.trim();
+
+    const password =
+        document.getElementById("password").value.trim();
+
+    if(username===""){
+
+        showError("Enter Username");
+
+        return;
+
+    }
+
+    if(password===""){
+
+        showError("Enter Password");
+
+        return;
+
+    }
+
+    setLoading(true);
+
+    // Backend Authentication
+    google.script.run
+
+        .withSuccessHandler(function(response){
+
+            setLoading(false);
+
+            console.log(response);
+
+            // Dashboard load here
+
+        })
+
+        .withFailureHandler(function(error){
+
+            setLoading(false);
+
+            showError(error.message);
+
+        })
+
+        .login(username,password);
+
+}
+
+/* ===========================================
+   Loading Button
+=========================================== */
+
+function setLoading(status){
+
+    const loader =
+        document.getElementById("loginLoader");
+
+    const text =
+        document.getElementById("loginText");
+
+    const button =
+        document.getElementById("loginBtn");
+
+    if(status){
+
+        loader.classList.remove("d-none");
+
+        text.innerHTML="Signing In...";
+
+        button.disabled=true;
+
+    }else{
+
+        loader.classList.add("d-none");
+
+        text.innerHTML="Sign In";
+
+        button.disabled=false;
+
+    }
+
+}
+
+/* ===========================================
+   Error
+=========================================== */
+
+function showError(message){
+
+    const error =
+        document.getElementById("loginError");
+
+    error.innerHTML=message;
+
+    error.classList.remove("d-none");
+
+}
+
+/* ===========================================
+   Success
+=========================================== */
+
+function showSuccess(message){
+
+    alert(message);
+
+}
 
 </script>
+```

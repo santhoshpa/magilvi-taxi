@@ -85,15 +85,7 @@ const ACTION = {
    SESSION
 ============================================ */
 
-const SESSION = {
 
-  USER_ID: "USER_ID",
-
-  USER_NAME: "USER_NAME",
-
-  USER_ROLE: "USER_ROLE"
-
-};
 
 
 /* ============================================
